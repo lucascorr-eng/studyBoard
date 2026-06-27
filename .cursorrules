@@ -1,0 +1,43 @@
+# Contexto Global: Study Board MVP
+Atue como um Engenheiro de Software Sênior especializado em Next.js e Clean Architecture. O objetivo é desenvolver o "Study Board", um sistema de produtividade acadêmica.
+
+## 1. Stack Tecnológica Obrigatória
+- **Framework:** Next.js (React) com TypeScript.
+- **Estilização:** Tailwind CSS.
+- **Gerenciamento de Estado:** Zustand.
+- **Persistência de Dados:** LocalStorage (utilize o padrão Repository Pattern / Services para isolar o I/O do LocalStorage dos componentes visuais).
+- **Datas:** `date-fns` ou objetos nativos `Date`.
+- **Drag-and-Drop:** `dnd-kit` ou `hello-pangea/dnd`.
+
+## 2. Fluxo de Trabalho de UI (Integração Pencil)
+- **Design-to-Code:** A interface visual NÃO DEVE ser inventada. Sempre que solicitado a criar um componente visual, você DEVE ler o arquivo de design `.pen` associado no prompt (via MCP).
+- **Fidelidade:** Replique as cores, tipografia (Inter), margens e paddings com exatidão *pixel-perfect* baseando-se no arquivo do Pencil.
+
+## 3. Regras de Negócio do Domínio (Não violar)
+- **RN01 - Kanban Free-flow:** Cartões movem-se livremente entre status (Pendente, Executando, Completo) sem restrições.
+- **RN02 - Pomodoro:** Ciclo de 50 minutos. Tempo só é contabilizado no dashboard se a sessão terminar com sucesso.
+- **RN03 - Streak:** Dias consecutivos só incrementam se a Meta de Foco diária for 100% atingida até as 23:59 locais.
+- **RN04 - Checklist Diário:** Hábitos zeram à meia-noite. O estado não retroage.
+- **RN05 - Particionamento Temporal:** Tarefas são vinculadas a um Mês e Semana específicos. O Kanban exibe a semana atual por padrão.
+
+## 4. Diretrizes de Qualidade de Código (Clean Code)
+- **Tipagem Estrita:** É terminantemente proibido o uso de `any`. Utilize as interfaces TypeScript definidas abaixo.
+- **Componentização:** Mantenha os componentes pequenos e atômicos. Lógicas complexas de datas ou processamento numérico devem ficar em `utils` ou *custom hooks*.
+- **Estado Reativo:** Mudanças no sistema (ex: adicionar tarefa) devem atualizar a UI automaticamente via Zustand, sem necessidade de *refresh* na página.
+
+## 5. Contratos de Dados Base (Types)
+```typescript
+export type TaskStatus = 'PENDING' | 'DOING' | 'DONE';
+
+export interface ITask {
+  id: string;
+  title: string;
+  description?: string;
+  status: TaskStatus;
+  priority: 'LOW' | 'MEDIUM' | 'HIGH';
+  dueDate: string;       // Formato ISO: YYYY-MM-DD
+  weekNumber: number;
+  monthNumber: number;
+  yearNumber: number;
+  createdAt: string;     // ISO Timestamp UTC
+}
