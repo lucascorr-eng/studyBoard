@@ -1,15 +1,20 @@
 import { expect, test, type APIRequestContext } from "@playwright/test";
 import { createClient } from "@supabase/supabase-js";
-import { readFileSync } from "node:fs";
+import { existsSync, readFileSync } from "node:fs";
 
 const mailpitUrl = process.env.E2E_MAILPIT_URL ?? "http://127.0.0.1:54324";
-const localEnvironment = Object.fromEntries(readFileSync(".env.local", "utf8").split(/\r?\n/).filter(Boolean).map((line) => {
-  const separator = line.indexOf("=");
-  return [line.slice(0, separator), line.slice(separator + 1)];
-}));
+const localEnvironment = existsSync(".env.local")
+  ? Object.fromEntries(readFileSync(".env.local", "utf8").split(/\r?\n/).filter(Boolean).map((line) => {
+    const separator = line.indexOf("=");
+    return [line.slice(0, separator), line.slice(separator + 1)];
+  }))
+  : {};
+const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL ?? localEnvironment.NEXT_PUBLIC_SUPABASE_URL;
+const supabasePublishableKey = process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? localEnvironment.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY;
 
 async function createConfirmedEmailCandidate(email: string, password: string) {
-  const client = createClient(localEnvironment.NEXT_PUBLIC_SUPABASE_URL, localEnvironment.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY);
+  if (!supabaseUrl || !supabasePublishableKey) throw new Error("O ambiente E2E precisa de credenciais públicas do Supabase.");
+  const client = createClient(supabaseUrl, supabasePublishableKey);
   const { error } = await client.auth.signUp({ email, password, options: { emailRedirectTo: "http://localhost:3000/entrar" } });
   expect(error).toBeNull();
   return client;
