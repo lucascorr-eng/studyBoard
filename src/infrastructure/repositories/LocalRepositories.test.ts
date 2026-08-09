@@ -10,7 +10,7 @@ const goal = (id: string, userId: string, month = "2026-08"): MonthlyGoal => ({ 
 const importantDate = (id: string, userId: string, date = "2026-08-20"): ImportantDate => ({ id, userId, title: id, date, priority: "HIGH", createdAt: now, updatedAt: now });
 const task = (id: string, userId: string, weekStartDate = "2026-08-02"): Task => ({ id, userId, title: id, dueDate: "2026-08-20", weekStartDate, status: "PENDING", priority: "MEDIUM", createdAt: now, updatedAt: now });
 const checklist = (id: string, userId: string, date = "2026-08-08"): DailyChecklistItem => ({ id, userId, date, text: id, completed: false, createdAt: now, updatedAt: now });
-const session = (id: string, userId: string, startedAt = "2026-08-08T10:00:00.000Z"): FocusSession => ({ id, userId, mode: "POMODORO", startedAt, endedAt: "2026-08-08T10:25:00.000Z", durationSeconds: 1500, createdAt: now, updatedAt: now });
+const session = (id: string, userId: string, startedAt = "2026-08-08T10:00:00.000Z"): FocusSession => ({ id, userId, mode: "POMODORO", startedAt, endedAt: "2026-08-08T10:25:00.000Z", durationSeconds: 1500, timeZone: "America/Sao_Paulo", createdAt: now, updatedAt: now });
 
 describe("repositórios locais", () => {
   it("implementa CRUD e busca de usuários", async () => {
@@ -24,12 +24,21 @@ describe("repositórios locais", () => {
 
   it("persiste preferências por usuário", async () => {
     const repositories = createRepositories(new MemoryStorageDriver());
-    const preferences: UserPreferences = { userId: "u1", theme: "SYSTEM", dailyFocusGoalMinutes: 120, pomodoroWorkMinutes: 25, pomodoroShortBreakMinutes: 5, updatedAt: now };
+    const preferences: UserPreferences = { userId: "u1", displayName: "Estudante", theme: "SYSTEM", dailyFocusGoalMinutes: 120, pomodoroWorkMinutes: 25, pomodoroShortBreakMinutes: 5, pomodoroLongBreakMinutes: 15, pomodoroLongBreakEvery: 4, timeZone: "America/Sao_Paulo", updatedAt: now };
     await repositories.userPreferences.save(preferences);
     await repositories.userPreferences.save({ ...preferences, theme: "DARK" });
     expect(await repositories.userPreferences.getByUserId("u1")).toMatchObject({ theme: "DARK" });
     await repositories.userPreferences.deleteByUserId("u1");
     expect(await repositories.userPreferences.getByUserId("u1")).toBeNull();
+  });
+
+  it("migra preferências da versão anterior com defaults seguros", async () => {
+    const driver = new MemoryStorageDriver();
+    driver.seed(STORAGE_KEYS.userPreferences, JSON.stringify({ schemaVersion: 1, records: [{ userId: "u1", theme: "LIGHT", dailyFocusGoalMinutes: 90, pomodoroWorkMinutes: 30, pomodoroShortBreakMinutes: 10, updatedAt: now }] }));
+    const migrated = await createRepositories(driver).userPreferences.getByUserId("u1");
+    expect(migrated).toMatchObject({ displayName: "Estudante", pomodoroLongBreakMinutes: 15, pomodoroLongBreakEvery: 4 });
+    expect(migrated?.timeZone).toBeTruthy();
+    expect(JSON.parse(String(await driver.getItem(STORAGE_KEYS.userPreferences))).schemaVersion).toBe(2);
   });
 
   it("isola e filtra metas, datas e checklist por usuário e período", async () => {
@@ -62,7 +71,13 @@ describe("repositórios locais", () => {
     const repositories = createRepositories(new MemoryStorageDriver());
     await repositories.focusSessions.save(session("s1", "u1"));
     await repositories.focusSessions.save(session("s2", "u2"));
-    expect(await repositories.focusSessions.listByPeriod("u1", "2026-08-08T00:00:00.000Z", "2026-08-08T23:59:59.999Z")).toHaveLength(1);
+    await repositories.focusSessions.save({ ...session("overlap", "u1", "2026-08-07T23:30:00.000Z"), endedAt: "2026-08-08T00:30:00.000Z", durationSeconds: 3600 });
+    await repositories.focusSessions.save({ ...session("ends-at-start", "u1", "2026-08-07T22:00:00.000Z"), endedAt: "2026-08-08T00:00:00.000Z" });
+    await repositories.focusSessions.save({ ...session("starts-at-end", "u1", "2026-08-09T00:00:00.000Z"), endedAt: "2026-08-09T00:25:00.000Z" });
+    expect(await repositories.focusSessions.listByPeriod("u1", "2026-08-08T00:00:00.000Z", "2026-08-09T00:00:00.000Z")).toEqual([
+      expect.objectContaining({ id: "s1" }),
+      expect.objectContaining({ id: "overlap" }),
+    ]);
   });
 
   it("falha com segurança para JSON corrompido e versão incompatível", async () => {

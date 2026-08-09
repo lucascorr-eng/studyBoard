@@ -55,6 +55,25 @@
   --color-accent-alt: #8b5cf6;
 }
 
+:root[data-theme="dark"] {
+  --color-bg-page: #0f172a;
+  --color-bg-card: #172033;
+  --color-bg-task: #1e293b;
+  --color-border: #334155;
+  --color-border-light: #475569;
+  --color-text-primary: #f8fafc;
+  --color-text-secondary: #cbd5e1;
+  --color-text-muted: #94a3b8;
+  --color-text-description: #a8b3c4;
+  --color-white: #172033;
+}
+
+html { color-scheme: light; }
+html[data-theme="dark"] { color-scheme: dark; }
+html[data-theme="dark"] .bg-slate-100 { background-color: #1e293b; }
+html[data-theme="dark"] .bg-red-50 { background-color: #3f1d26; }
+html[data-theme="dark"] .text-red-700 { color: #fca5a5; }
+
 body {
   background-color: var(--color-bg-page);
   color: var(--color-text-primary);

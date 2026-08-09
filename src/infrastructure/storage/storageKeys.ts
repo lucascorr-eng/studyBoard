@@ -7,6 +7,7 @@ export const STORAGE_KEYS = {
   tasks: "study-board:v1:tasks",
   dailyChecklist: "study-board:v1:daily-checklist",
   focusSessions: "study-board:v1:focus-sessions",
+  focusTimerSnapshot: "study-board:v1:focus-timer-snapshot",
 } as const;
 
 export const LEGACY_TASKS_STORAGE_KEY = "study-board:tasks";

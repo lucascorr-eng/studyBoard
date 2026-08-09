@@ -56,17 +56,30 @@ class LocalDailyChecklistRepository extends EntityCollection<DailyChecklistItem>
 }
 
 class LocalFocusSessionRepository extends EntityCollection<FocusSession> implements FocusSessionRepository {
-  async listByPeriod(userId: EntityId, startedAt: ISODateTime, endedAt: ISODateTime): Promise<FocusSession[]> { return (await this.collection.read()).filter((item) => item.userId === userId && item.startedAt >= startedAt && item.startedAt <= endedAt); }
+  async listByPeriod(userId: EntityId, startedAt: ISODateTime, endedAt: ISODateTime): Promise<FocusSession[]> { return (await this.collection.read()).filter((item) => item.userId === userId && item.startedAt < endedAt && item.endedAt > startedAt); }
 }
+
+const migrateLegacyFocusSession = (value: unknown): unknown => {
+  if (!value || typeof value !== "object" || "timeZone" in value) return value;
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  return { ...value, timeZone };
+};
+
+const migrateLegacyPreferences = (value: unknown): unknown => {
+  if (!value || typeof value !== "object") return value;
+  const current = value as Partial<UserPreferences>;
+  const timeZone = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  return { ...current, displayName: current.displayName ?? "Estudante", pomodoroLongBreakMinutes: current.pomodoroLongBreakMinutes ?? 15, pomodoroLongBreakEvery: current.pomodoroLongBreakEvery ?? 4, timeZone: current.timeZone ?? timeZone };
+};
 
 export function createRepositories(driver: StorageDriver): Repositories {
   return {
     users: new LocalUserRepository(new VersionedCollection(driver, STORAGE_KEYS.users, isUser)),
-    userPreferences: new LocalUserPreferencesRepository(new VersionedCollection(driver, STORAGE_KEYS.userPreferences, isUserPreferences)),
+    userPreferences: new LocalUserPreferencesRepository(new VersionedCollection(driver, STORAGE_KEYS.userPreferences, isUserPreferences, migrateLegacyPreferences, 2, [1, 2])),
     monthlyGoals: new LocalMonthlyGoalRepository(new VersionedCollection(driver, STORAGE_KEYS.monthlyGoals, isMonthlyGoal)),
     importantDates: new LocalImportantDateRepository(new VersionedCollection(driver, STORAGE_KEYS.importantDates, isImportantDate)),
     tasks: new LocalTaskRepository(new VersionedCollection(driver, STORAGE_KEYS.tasks, isTask)),
     dailyChecklist: new LocalDailyChecklistRepository(new VersionedCollection(driver, STORAGE_KEYS.dailyChecklist, isDailyChecklistItem)),
-    focusSessions: new LocalFocusSessionRepository(new VersionedCollection(driver, STORAGE_KEYS.focusSessions, isFocusSession)),
+    focusSessions: new LocalFocusSessionRepository(new VersionedCollection(driver, STORAGE_KEYS.focusSessions, isFocusSession, migrateLegacyFocusSession)),
   };
 }

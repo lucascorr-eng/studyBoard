@@ -1,96 +1,17 @@
-export function MonthlyChartCard() {
-  const chartDays = [
-    { day: 1, hours: 3, color: "bg-primary" },
-    { day: 2, hours: 5, color: "bg-primary" },
-    { day: 3, hours: 4, color: "bg-primary" },
-    { day: 4, hours: 2, color: "bg-primary" },
-    { day: 5, hours: 0, color: "bg-transparent" },
-    { day: 6, hours: 1, color: "bg-accent" },
-    { day: 7, hours: 6, color: "bg-accent" },
-    { day: 8, hours: 4, color: "bg-primary" },
-    { day: 9, hours: 6, color: "bg-primary" },
-    { day: 10, hours: 5, color: "bg-primary" },
-    { day: 11, hours: 3, color: "bg-primary" },
-    { day: 12, hours: 2, color: "bg-primary" },
-    { day: 13, hours: 0, color: "bg-transparent" },
-    { day: 14, hours: 4, color: "bg-accent" },
-    { day: 15, hours: 2, color: "bg-primary" },
-    { day: 16, hours: 5, color: "bg-primary" },
-    { day: 17, hours: 4, color: "bg-primary" },
-    { day: 18, hours: 6, color: "bg-primary" },
-    { day: 19, hours: 1, color: "bg-primary" },
-    { day: 20, hours: 3, color: "bg-accent" },
-    { day: 21, hours: 5, color: "bg-accent" },
-    { day: 22, hours: 6, color: "bg-primary" },
-    { day: 23, hours: 7, color: "bg-primary" },
-    { day: 24, hours: 4, color: "bg-primary" },
-    { day: 25, hours: 5, color: "bg-primary" },
-    { day: 26, hours: 2, color: "bg-primary" },
-    { day: 27, hours: 5, color: "bg-accent" },
-    { day: 28, hours: 4, color: "bg-accent" },
-    { day: 29, hours: 3, color: "bg-primary" },
-    { day: 30, hours: 2, color: "bg-primary" },
-  ];
+import { formatMonthLabel } from "@/domain/calendarMonth";
+import type { ReportSnapshot } from "@/domain/reporting";
+import { formatDuration } from "./StatsRow";
 
-  const weekLabels = ["Sem 1", "Sem 2", "Sem 3", "Sem 4", "Sem 5"];
-
-  return (
-    <div className="flex h-full flex-col rounded-lg bg-white p-5">
-      <div className="flex w-full items-center justify-between">
-        <span className="cursor-pointer text-base font-semibold text-text-muted">&lt;</span>
-        <span className="text-base font-semibold text-text-primary">
-          Visão Mensal · Junho 2026
-        </span>
-        <span className="cursor-pointer text-base font-semibold text-text-primary">&gt;</span>
-      </div>
-
-      <div className="h-2" />
-
-      <div className="flex flex-1 gap-0.5">
-        {chartDays.map((day) => (
-          <div
-            key={day.day}
-            className="flex flex-1 flex-col items-center justify-end gap-0.5"
-          >
-            <span className="text-[8px] font-semibold text-text-muted">
-              {day.hours > 0 ? `${day.hours}h` : ""}
-            </span>
-            <div
-              className={`w-3 rounded-sm ${day.color}`}
-              style={{ height: day.hours > 0 ? `${day.hours * 48}px` : "0px" }}
-            />
-          </div>
-        ))}
-      </div>
-
-      <div className="h-1" />
-
-      <div className="flex w-full gap-0.5">
-        {chartDays.map((day) => (
-          <div key={day.day} className="flex flex-1 items-center justify-center">
-            <span className="text-[8px] font-medium text-text-muted">
-              {day.day}
-            </span>
-          </div>
-        ))}
-      </div>
-
-      <div className="h-1" />
-
-      <div className="flex w-full items-center gap-1">
-        {weekLabels.map((label, index) => (
-          <div
-            key={index}
-            className="flex flex-1 items-center gap-1.5"
-          >
-            <div className="h-px flex-1 bg-border-light" />
-            <span className="text-[9px] font-semibold text-text-muted">
-              {label}
-            </span>
-            <div className="h-px flex-1 bg-border-light" />
-          </div>
-        ))}
-      </div>
+export function MonthlyChartCard({ snapshot }: { snapshot: ReportSnapshot }) {
+  const maximum = Math.max(snapshot.dailyGoalSeconds, ...snapshot.dailyTotals.map((day) => day.seconds));
+  return <section aria-labelledby="monthly-chart-title" className="flex h-full min-h-96 flex-col rounded-lg bg-white p-5">
+    <h2 id="monthly-chart-title" className="text-center text-base font-semibold text-text-primary">Visão Mensal · {formatMonthLabel(snapshot.month)}</h2>
+    <p className="mt-1 text-center text-xs text-text-muted">Barras diárias; a linha pontilhada representa a meta de {formatDuration(snapshot.dailyGoalSeconds)}.</p>
+    <div role="img" aria-label={`Gráfico de foco diário de ${formatMonthLabel(snapshot.month)}`} className="relative mt-6 flex min-h-64 flex-1 items-end gap-1 border-b border-border-light pt-6">
+      <div aria-hidden="true" className="absolute inset-x-0 border-t border-dashed border-accent-alt" style={{ bottom: `${Math.min(100, snapshot.dailyGoalSeconds / maximum * 100)}%` }} />
+      {snapshot.dailyTotals.map((day) => <div key={day.date} className="group relative flex h-full min-w-[8px] flex-1 items-end"><div className={`w-full rounded-t-sm ${day.seconds >= snapshot.dailyGoalSeconds ? "bg-accent" : "bg-primary"}`} style={{ height: `${day.seconds ? Math.max(2, day.seconds / maximum * 100) : 0}%` }} title={`${day.date}: ${formatDuration(day.seconds)}`}><span className="sr-only">Dia {Number(day.date.slice(8))}: {formatDuration(day.seconds)}</span></div></div>)}
     </div>
-  );
+    <div aria-hidden="true" className="mt-2 flex justify-between text-[10px] text-text-muted"><span>1</span><span>{snapshot.dailyTotals.length}</span></div>
+    <details className="mt-4 text-xs text-text-muted"><summary className="cursor-pointer font-semibold text-text-primary">Ver dados em tabela</summary><div className="mt-2 max-h-48 overflow-auto"><table className="w-full"><thead><tr><th className="py-1 text-left">Data</th><th className="py-1 text-right">Tempo de foco</th></tr></thead><tbody>{snapshot.dailyTotals.map((day) => <tr key={day.date} className="border-t border-border-light"><td className="py-1">{day.date.split("-").reverse().join("/")}</td><td className="py-1 text-right">{formatDuration(day.seconds)}</td></tr>)}</tbody></table></div></details>
+  </section>;
 }
