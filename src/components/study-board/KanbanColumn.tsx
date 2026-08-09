@@ -8,7 +8,7 @@ import { TaskCard } from "./TaskCard";
 export function KanbanColumn({ status, title, dotColor, tasks, isLoading, pendingIds, onStatusChange, onEdit, onDelete }: { status: TaskStatus; title: string; dotColor: string; tasks: Task[]; isLoading: boolean; pendingIds: string[]; onStatusChange: (task: Task, status: TaskStatus) => void; onEdit: (task: Task) => void; onDelete: (task: Task) => void }) {
   const { isOver, setNodeRef } = useDroppable({ id: status, data: { type: "column", status } });
   return (
-    <section ref={setNodeRef} className={`flex min-w-0 flex-1 flex-col rounded-lg border p-3 transition-colors ${isOver ? "border-primary bg-blue-50/40" : "border-border bg-white"}`}>
+    <section ref={setNodeRef} className={`flex min-w-[220px] flex-1 flex-col rounded-lg border p-3 transition-colors ${isOver ? "border-primary bg-blue-50/40" : "border-border bg-white"}`}>
       <div className="flex shrink-0 items-center gap-2"><span className={`h-2 w-2 rounded-sm ${dotColor}`} /><span className="text-sm font-semibold text-text-primary">{title}</span><span className="text-xs font-semibold text-text-muted">{tasks.length}</span></div>
       <SortableContext items={tasks.map((task) => task.id)} strategy={verticalListSortingStrategy}>
         <div className="mt-2 flex min-h-0 flex-1 flex-col gap-2 overflow-y-auto pr-1">

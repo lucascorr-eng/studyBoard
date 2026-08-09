@@ -15,7 +15,7 @@ export function CalendarSection() {
   const weeks = month && selectedDate && today ? getCalendarGrid(month, today, selectedDate) : null;
 
   return (
-    <div className="flex w-[280px] flex-col gap-2 rounded-lg bg-white p-3">
+    <div className="flex w-full flex-col gap-2 rounded-lg bg-white p-3 xl:w-[280px]">
       <div className="flex w-full items-center justify-between">
         <span className="text-md font-semibold text-text-primary">{month ? formatMonthLabel(month) : "Carregando..."}</span>
         <div className="flex items-center gap-2">

@@ -1,0 +1,24 @@
+"use client";
+import { useState } from "react";
+import type { LocalImportInventory, LocalImportPlan } from "@/application/import/types";
+import { getLocalImportService, isStaleApplicationRequest } from "@/services/applicationServices";
+
+const labels = { "user-preferences": "Preferências", "monthly-goals": "Metas mensais", "important-dates": "Datas importantes", tasks: "Tarefas", "daily-checklist": "Checklist diário", "focus-sessions": "Sessões de foco" } as const;
+const message = (error: unknown) => isStaleApplicationRequest(error) ? "A conta autenticada mudou. A importação foi interrompida." : error instanceof Error ? error.message : "Não foi possível concluir a importação.";
+
+export function LocalDataImport({ email }: { email: string }) {
+  const [inventory, setInventory] = useState<LocalImportInventory | null>(null);
+  const [plan, setPlan] = useState<LocalImportPlan | null>(null);
+  const [busy, setBusy] = useState(false); const [error, setError] = useState<string | null>(null);
+  const total = inventory ? Object.values(inventory.counts).reduce((sum, count) => sum + count, 0) : 0;
+  const run = async (work: () => Promise<void>) => { setBusy(true); setError(null); try { await work(); } catch (cause) { setError(message(cause)); } finally { setBusy(false); } };
+  const download = () => { if (!inventory) return; const url = URL.createObjectURL(new Blob([JSON.stringify(inventory, null, 2)], { type: "application/json" })); const link = document.createElement("a"); link.href = url; link.download = "study-board-inventario-local.json"; link.click(); URL.revokeObjectURL(url); };
+  return <section className="rounded-xl border border-border bg-white p-5 shadow-sm sm:p-6" aria-labelledby="local-import-title">
+    <h2 id="local-import-title" className="text-lg font-bold text-text-primary">Importar dados locais</h2>
+    <p className="mt-1 text-sm leading-6 text-text-description">Analise os dados históricos deste navegador antes de decidir. Nada é enviado sem sua confirmação e o destino será exclusivamente <strong>{email}</strong>.</p>
+    {!inventory && <button type="button" onClick={() => void run(async () => { setInventory(await getLocalImportService().inventory()); setPlan(null); })} disabled={busy} className="mt-4 rounded-lg bg-primary px-4 py-2.5 font-semibold text-white disabled:opacity-50">{busy ? "Analisando…" : "Analisar dados locais"}</button>}
+    {inventory && <div className="mt-5 space-y-4">{total === 0 ? <p role="status" className="rounded-lg bg-slate-50 p-3 text-sm text-text-secondary">Nenhum dado local elegível foi encontrado.</p> : <><div className="rounded-lg border border-border-light p-4"><p className="font-semibold text-text-primary">{total} registros elegíveis encontrados</p><ul className="mt-2 grid gap-1 text-sm text-text-secondary sm:grid-cols-2">{Object.entries(inventory.counts).filter(([, count]) => count > 0).map(([key, count]) => <li key={key}>{labels[key as keyof typeof labels]}: {count}</li>)}</ul>{inventory.invalid.length > 0 && <p className="mt-3 text-sm text-amber-700">{inventory.invalid.reduce((sum, issue) => sum + issue.count, 0)} registros incompatíveis serão ignorados.</p>}</div>
+      {!plan ? <div className="flex flex-wrap gap-3"><button type="button" onClick={download} disabled={busy} className="rounded-lg border border-border px-4 py-2.5 font-semibold text-text-secondary">Baixar cópia de segurança</button><button type="button" onClick={() => void run(async () => setPlan(await getLocalImportService().plan(inventory)))} disabled={busy} className="rounded-lg bg-primary px-4 py-2.5 font-semibold text-white disabled:opacity-50">Confirmar plano de importação</button><button type="button" onClick={() => { setInventory(null); setError(null); }} disabled={busy} className="rounded-lg border border-border px-4 py-2.5 font-semibold text-text-secondary">Cancelar</button></div> : <div className="rounded-lg border border-primary/20 bg-primary/5 p-4"><p className="font-semibold text-text-primary">Plano confirmado para a conta atual</p><p className="mt-1 text-sm text-text-secondary">Os dados locais precisam permanecer iguais ao inventário confirmado. Se mudarem, será necessária nova confirmação.</p>{plan.status === "COMPLETED" ? <p role="status" className="mt-3 font-semibold text-emerald-700">Importação concluída. Seus dados locais foram preservados e não serão removidos automaticamente.</p> : <button type="button" onClick={() => void run(async () => setPlan(await getLocalImportService().execute(plan.inventoryHash)))} disabled={busy || plan.status === "SOURCE_CHANGED"} className="mt-4 rounded-lg bg-primary px-4 py-2.5 font-semibold text-white disabled:opacity-50">{busy ? "Importando…" : plan.status === "PARTIALLY_FAILED" ? "Retomar importação" : "Importar dados"}</button>}</div>}</>}</div>}
+    {error && <p role="alert" className="mt-4 rounded-lg border border-danger/30 bg-red-50 p-3 text-sm text-danger">{error}</p>}
+  </section>;
+}

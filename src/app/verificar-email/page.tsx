@@ -1,0 +1,2 @@
+import Link from "next/link"; import { AuthLayout } from "@/components/auth/AuthLayout";
+export default function Page() { return <AuthLayout title="Verifique seu email" description="Abra a mensagem de confirmação para ativar sua conta." footer={<Link className="text-primary underline" href="/entrar">Voltar ao login</Link>}><p className="text-sm text-text-description">Por segurança, a resposta é a mesma mesmo quando o endereço já está cadastrado.</p></AuthLayout>; }

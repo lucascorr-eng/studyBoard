@@ -1,0 +1,2 @@
+import Link from "next/link"; import { AuthLayout } from "@/components/auth/AuthLayout";
+export default function Page() { return <AuthLayout title="Não foi possível autenticar" description="O link pode ter expirado, já ter sido usado ou ser inválido." footer={<Link className="text-primary underline" href="/entrar">Tentar novamente</Link>}><p role="alert" className="rounded-lg bg-red-50 p-3 text-sm text-danger">Solicite um novo link e tente novamente.</p></AuthLayout>; }

@@ -1,4 +1,7 @@
-import { FocusService } from "@/application/services/FocusService";
-import { browserIdGenerator, EntityFactory, systemClock } from "@/domain/factories";
-import { repositories, LOCAL_USER_ID } from "./repositories";
-export const focusService = new FocusService(repositories.focusSessions, new EntityFactory(browserIdGenerator, systemClock), systemClock, LOCAL_USER_ID);
+import type { FocusOperations } from "@/application/services/FocusService";
+import { getFocusService } from "./applicationServices";
+
+export const focusService: FocusOperations = {
+  complete: (...args) => getFocusService().complete(...args),
+  listByPeriod: (...args) => getFocusService().listByPeriod(...args),
+};

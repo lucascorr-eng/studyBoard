@@ -56,7 +56,7 @@ export function DailyChecklist({ date, items, isLoading, isCreating, loadError, 
 
   return (
     <>
-      <aside className="flex w-[280px] shrink-0 flex-col gap-3 overflow-hidden rounded-lg bg-white p-4">
+      <aside className="flex w-full shrink-0 flex-col gap-3 overflow-hidden rounded-lg bg-white p-4 xl:w-[280px]">
         <div className="flex shrink-0 flex-col gap-1"><h3 className="text-lg font-semibold text-text-primary">Checklist Diário</h3><span className="text-xs font-medium text-text-muted">{formatChecklistDate(date)}</span></div>
         <div className="flex w-full shrink-0 items-center gap-2"><div className="h-1.5 w-full overflow-hidden rounded-full bg-border"><div className="h-full rounded-full bg-primary transition-all" style={{ width: `${progressPercent}%` }} /></div><span className="text-xs font-semibold text-text-description">{doneCount}/{items.length}</span></div>
         {loadError ? <div className="rounded-md border border-danger/30 bg-red-50 p-2 text-xs text-danger" role="alert"><p>{loadError}</p><button type="button" onClick={onRetry} className="mt-1 font-semibold underline">Tentar novamente</button></div> : null}

@@ -48,7 +48,7 @@ export class PlanningService implements PlanningOperations {
     if (error) throw new Error(error);
     const goal = this.factory.monthlyGoal({ userId: this.userId, month, text: text.trim(), completed: false });
     await this.repositories.monthlyGoals.save(goal);
-    return goal;
+    return await this.repositories.monthlyGoals.getById(goal.id) ?? goal;
   }
 
   async updateGoal(id: EntityId, changes: Partial<Pick<MonthlyGoal, "text" | "completed">>): Promise<MonthlyGoal> {
@@ -58,7 +58,7 @@ export class PlanningService implements PlanningOperations {
     if (error) throw new Error(error);
     const updated = { ...current, ...changes, text, updatedAt: this.clock.now() };
     await this.repositories.monthlyGoals.save(updated);
-    return updated;
+    return await this.repositories.monthlyGoals.getById(updated.id) ?? updated;
   }
 
   async deleteGoal(id: EntityId): Promise<void> {
@@ -72,7 +72,7 @@ export class PlanningService implements PlanningOperations {
     if (hasErrors(errors)) throw new Error(Object.values(errors)[0]);
     const importantDate = this.factory.importantDate({ userId: this.userId, title: values.title.trim(), date: values.date, priority: values.priority });
     await this.repositories.importantDates.save(importantDate);
-    return importantDate;
+    return await this.repositories.importantDates.getById(importantDate.id) ?? importantDate;
   }
 
   async updateImportantDate(id: EntityId, month: YearMonth, values: ImportantDateFormValues): Promise<ImportantDate> {
@@ -81,7 +81,7 @@ export class PlanningService implements PlanningOperations {
     if (hasErrors(errors)) throw new Error(Object.values(errors)[0]);
     const updated = { ...current, title: values.title.trim(), date: values.date, priority: values.priority, updatedAt: this.clock.now() };
     await this.repositories.importantDates.save(updated);
-    return updated;
+    return await this.repositories.importantDates.getById(updated.id) ?? updated;
   }
 
   async deleteImportantDate(id: EntityId): Promise<void> {
@@ -95,7 +95,7 @@ export class PlanningService implements PlanningOperations {
     if (hasErrors(errors)) throw new Error(Object.values(errors)[0]);
     const task = this.factory.task({ userId: this.userId, title: values.title.trim(), description: values.description.trim(), dueDate: values.dueDate, status: values.status, priority: values.priority, weekStartDate: values.weekStartDate });
     await this.repositories.tasks.save(task);
-    return task;
+    return await this.repositories.tasks.getById(task.id) ?? task;
   }
 
   async updateTask(id: EntityId, month: YearMonth, values: TaskFormValues): Promise<Task> {
@@ -104,7 +104,7 @@ export class PlanningService implements PlanningOperations {
     if (hasErrors(errors)) throw new Error(Object.values(errors)[0]);
     const updated = { ...current, title: values.title.trim(), description: values.description.trim(), dueDate: values.dueDate, status: values.status, priority: values.priority, weekStartDate: values.weekStartDate, updatedAt: this.clock.now() };
     await this.repositories.tasks.save(updated);
-    return updated;
+    return await this.repositories.tasks.getById(updated.id) ?? updated;
   }
 
   async updateTaskStatus(id: EntityId, status: TaskStatus): Promise<Task> {
@@ -112,7 +112,7 @@ export class PlanningService implements PlanningOperations {
     const current = await this.getOwnedTask(id);
     const updated = { ...current, status, updatedAt: this.clock.now() };
     await this.repositories.tasks.save(updated);
-    return updated;
+    return await this.repositories.tasks.getById(updated.id) ?? updated;
   }
 
   async deleteTask(id: EntityId): Promise<void> {

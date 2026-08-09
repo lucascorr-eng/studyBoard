@@ -7,16 +7,16 @@ export interface PreferencesInput { displayName: string; theme: ThemePreference;
 export interface PreferencesOperations { load(timeZone: string): Promise<UserPreferences>; save(input: PreferencesInput): Promise<UserPreferences> }
 
 export class PreferencesService implements PreferencesOperations {
-  constructor(private readonly repository: UserPreferencesRepository, private readonly clock: Clock, private readonly userId: EntityId) {}
+  constructor(private readonly repository: UserPreferencesRepository, private readonly clock: Clock, private readonly userId: EntityId, private readonly defaultDisplayName = "Estudante") {}
   defaults(timeZone: string): UserPreferences {
     const safeZone = isIANATimeZone(timeZone) ? timeZone : "UTC";
-    return { userId: this.userId, displayName: "Estudante", theme: "SYSTEM", dailyFocusGoalMinutes: 120, pomodoroWorkMinutes: 25, pomodoroShortBreakMinutes: 5, pomodoroLongBreakMinutes: 15, pomodoroLongBreakEvery: 4, timeZone: safeZone, updatedAt: this.clock.now() };
+    return { userId: this.userId, displayName: this.defaultDisplayName, theme: "SYSTEM", dailyFocusGoalMinutes: 120, pomodoroWorkMinutes: 25, pomodoroShortBreakMinutes: 5, pomodoroLongBreakMinutes: 15, pomodoroLongBreakEvery: 4, timeZone: safeZone, updatedAt: this.clock.now() };
   }
   async load(timeZone: string) { return await this.repository.getByUserId(this.userId) ?? this.defaults(timeZone); }
   async save(input: PreferencesInput) {
     const preferences = { ...input, displayName: input.displayName.trim(), userId: this.userId, updatedAt: this.clock.now() };
     if (!isUserPreferences(preferences)) throw new Error("Revise os campos destacados e tente novamente.");
     await this.repository.save(preferences);
-    return preferences;
+    return await this.repository.getByUserId(this.userId) ?? preferences;
   }
 }

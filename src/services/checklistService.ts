@@ -1,10 +1,10 @@
-import { ChecklistService } from "@/application/services/ChecklistService";
-import { EntityFactory, browserIdGenerator, systemClock } from "@/domain/factories";
-import { LOCAL_USER_ID, repositories } from "./repositories";
+import type { ChecklistOperations } from "@/application/services/ChecklistService";
+import { getChecklistService } from "./applicationServices";
 
-export const checklistService = new ChecklistService(
-  repositories,
-  new EntityFactory(browserIdGenerator, systemClock),
-  systemClock,
-  LOCAL_USER_ID,
-);
+export const checklistService: ChecklistOperations = {
+  loadDate: (...args) => getChecklistService().loadDate(...args),
+  createItem: (...args) => getChecklistService().createItem(...args),
+  updateItemText: (...args) => getChecklistService().updateItemText(...args),
+  setItemCompleted: (...args) => getChecklistService().setItemCompleted(...args),
+  deleteItem: (...args) => getChecklistService().deleteItem(...args),
+};

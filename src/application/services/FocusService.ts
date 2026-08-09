@@ -20,7 +20,7 @@ export class FocusService implements FocusOperations {
     const now = this.clock.now();
     const session: FocusSession = { ...this.factory.focusSession({ userId: this.userId, mode: input.mode, startedAt: input.startedAt, endedAt: input.endedAt, durationSeconds: input.durationSeconds, timeZone: input.timeZone }), id: input.completionId, createdAt: now, updatedAt: now };
     await this.repo.save(session);
-    return session;
+    return await this.repo.getById(session.id) ?? session;
   }
   listByPeriod(start: ISODateTime, end: ISODateTime) { return this.repo.listByPeriod(this.userId, start, end); }
 }

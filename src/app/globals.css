@@ -3,10 +3,10 @@
 
 :root {
   /* Colors — Style Guide */
-  --color-primary: #3b82f6;
-  --color-success: #10b981;
-  --color-danger: #ef4444;
-  --color-warning: #f59e0b;
+  --color-primary: #2563eb;
+  --color-success: #047857;
+  --color-danger: #b91c1c;
+  --color-warning: #b45309;
   --color-white: #ffffff;
 
   --color-bg-page: #ecf0f5;
@@ -65,12 +65,13 @@
   --color-text-secondary: #cbd5e1;
   --color-text-muted: #94a3b8;
   --color-text-description: #a8b3c4;
-  --color-white: #172033;
+  --color-white: #ffffff;
 }
 
 html { color-scheme: light; }
 html[data-theme="dark"] { color-scheme: dark; }
 html[data-theme="dark"] .bg-slate-100 { background-color: #1e293b; }
+html[data-theme="dark"] .bg-white { background-color: var(--color-bg-card); }
 html[data-theme="dark"] .bg-red-50 { background-color: #3f1d26; }
 html[data-theme="dark"] .text-red-700 { color: #fca5a5; }
 

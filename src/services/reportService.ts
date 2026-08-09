@@ -1,4 +1,6 @@
-import { ReportService } from "@/application/services/ReportService";
-import { LOCAL_USER_ID, repositories } from "./repositories";
+import type { ReportOperations } from "@/application/services/ReportService";
+import { getReportService } from "./applicationServices";
 
-export const reportService = new ReportService(repositories.focusSessions, LOCAL_USER_ID);
+export const reportService: ReportOperations = {
+  load: (...args) => getReportService().load(...args),
+};

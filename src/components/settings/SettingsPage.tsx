@@ -16,7 +16,7 @@ const numberFields = [
 export function SettingsPage() {
   const { preferences, status, error, save, retry } = usePreferencesStore();
   if (!preferences || status === "IDLE" || status === "LOADING") return <main aria-busy="true" className="flex flex-1 p-4 sm:p-6"><div className="h-[620px] w-full animate-pulse rounded-xl bg-white" /></main>;
-  return <SettingsForm key={preferences.updatedAt} initial={preferences} status={status} error={error} save={save} retry={retry} />;
+  return <SettingsForm initial={preferences} status={status} error={error} save={save} retry={retry} />;
 }
 
 function SettingsForm({ initial, status, error, save, retry }: { initial: PreferencesInput; status: "IDLE" | "LOADING" | "READY" | "SAVING" | "ERROR"; error: string | null; save(input: PreferencesInput): Promise<boolean>; retry(): Promise<void> }) {
@@ -28,8 +28,8 @@ function SettingsForm({ initial, status, error, save, retry }: { initial: Prefer
   return <main className="flex flex-1 justify-center overflow-x-hidden p-4 sm:p-6">
     <form onSubmit={submit} className="min-w-0 w-full max-w-4xl space-y-6" noValidate>
       <section className="min-w-0 overflow-hidden rounded-xl border border-border bg-white p-5 shadow-sm sm:p-6">
-        <h2 className="text-lg font-bold text-text-primary">Perfil local</h2>
-        <p className="mt-1 text-sm text-text-description">Seu perfil permanece somente neste navegador. Conta, senha e autenticação serão habilitadas em uma etapa futura.</p>
+        <h2 className="text-lg font-bold text-text-primary">Preferências da conta</h2>
+        <p className="mt-1 text-sm text-text-description">Estas preferências são salvas na sua conta e ficam disponíveis nos seus dispositivos.</p>
         <label className="mt-5 block text-sm font-semibold text-text-secondary" htmlFor="displayName">Nome de exibição</label>
         <input id="displayName" value={form.displayName} onChange={(event) => update("displayName", event.target.value)} aria-invalid={nameInvalid} aria-describedby={nameInvalid ? "displayName-error" : undefined} className="mt-2 w-full rounded-lg border border-border-light bg-white px-3 py-2.5 text-text-primary outline-none focus:border-primary focus:ring-2 focus:ring-primary/20" />
         {nameInvalid && <p id="displayName-error" role="alert" className="mt-1 text-sm text-danger">Informe um nome.</p>}

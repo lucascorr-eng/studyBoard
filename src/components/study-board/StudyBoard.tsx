@@ -77,11 +77,11 @@ export function StudyBoard() {
 
   return (
     <>
-      <main className="flex min-h-[500px] gap-6 px-6 py-6">
+      <main className="flex min-h-[500px] flex-col gap-4 px-4 py-4 sm:gap-6 sm:px-6 sm:py-6 xl:flex-row">
         <KanbanBoard tasks={currentTasks} weekStart={selectedWeekStart} isLoading={isLoading || !hasCurrentMonth} loadError={loadError} mutationError={taskMutationError} pendingIds={pendingIds} onPreviousWeek={previousWeek} onNextWeek={nextWeek} onRetry={() => { if (selectedMonth) void loadMonth(selectedMonth); }} onDismissError={clearTaskMutationError} onAddTask={openNewTask} onEditTask={openEditTask} onDeleteTask={requestDelete} onStatusChange={updateTaskStatus} />
         <DailyChecklist date={selectedDate} items={checklistDate === selectedDate ? checklistItems : []} isLoading={checklistLoading || checklistDate !== selectedDate} isCreating={checklistCreating} loadError={checklistDate === selectedDate ? checklistLoadError : null} mutationError={checklistMutationError} pendingIds={checklistPendingIds} onRetry={() => { if (selectedDate) void loadChecklistDate(selectedDate); }} onClearError={clearChecklistMutationError} onCreate={async (text) => { if (!selectedDate) throw new Error("Selecione uma data para o checklist."); await createChecklistItem(selectedDate, text); }} onToggle={setChecklistItemCompleted} onEdit={updateChecklistItemText} onDelete={deleteChecklistItem} />
       </main>
-      <section className="flex h-[240px] gap-3 px-6 pb-6"><CalendarSection /><MonthlyTasks tasks={currentTasks} importantDates={currentDates} isLoading={isLoading || !hasCurrentMonth} /></section>
+      <section className="flex flex-col gap-3 px-4 pb-4 sm:px-6 sm:pb-6 xl:h-[240px] xl:flex-row"><CalendarSection /><MonthlyTasks tasks={currentTasks} importantDates={currentDates} isLoading={isLoading || !hasCurrentMonth} /></section>
       {activeTaskModal ? <TaskFormModal isOpen month={activeTaskModal.month} defaultWeekStart={activeTaskModal.item?.weekStartDate ?? activeTaskModal.weekStart} initialValue={activeTaskModal.item} onClose={() => setTaskModal(null)} onSubmit={async (values: TaskFormValues) => { if (selectedMonth !== activeTaskModal.month || selectedWeekStart !== activeTaskModal.weekStart) throw new Error("O período foi alterado. Reabra o formulário."); if (activeTaskModal.item) await updateTask(activeTaskModal.item.id, activeTaskModal.month, values); else await createTask(activeTaskModal.month, values); setTaskModal(null); }} /> : null}
       <ConfirmDeleteDialog isOpen={Boolean(activeDeleteTarget)} label={activeDeleteTarget?.item.title ?? ""} isDeleting={deleting} error={deleteError} onClose={() => { if (!deleting) setDeleteTarget(null); }} onConfirm={() => void confirmDelete()} />
     </>

@@ -13,4 +13,8 @@ export class LocalStorageDriver implements StorageDriver {
     if (typeof window === "undefined") return false;
     try { window.localStorage.removeItem(key); return true; } catch { return false; }
   }
+  async listKeys(): Promise<string[]> {
+    if (typeof window === "undefined") return [];
+    try { return Array.from({ length: window.localStorage.length }, (_, index) => window.localStorage.key(index)).filter((key): key is string => Boolean(key)); } catch { return []; }
+  }
 }

@@ -1,0 +1,35 @@
+name: Functional database backup
+
+on:
+  schedule:
+    - cron: "17 3 * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.BACKUP_AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.BACKUP_AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ vars.BACKUP_AWS_REGION }}
+      - name: Dump functional database
+        run: supabase db dump --db-url "$SUPABASE_DB_URL" --schema public --file backup.sql
+        env:
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      - name: Encrypt and upload
+        run: |
+          gzip -9 backup.sql
+          aws s3 cp backup.sql.gz "s3://${BACKUP_BUCKET}/study-board/${GITHUB_RUN_ID}/functional.sql.gz" --sse aws:kms --sse-kms-key-id "$BACKUP_KMS_KEY_ID"
+        env:
+          BACKUP_BUCKET: ${{ vars.BACKUP_BUCKET }}
+          BACKUP_KMS_KEY_ID: ${{ vars.BACKUP_KMS_KEY_ID }}

@@ -76,7 +76,7 @@ export function PlanningPage() {
     <>
       <main className="flex flex-1 flex-col gap-5 p-6">
         {loadError ? <div className="flex items-center justify-between rounded-md border border-danger/30 bg-red-50 px-4 py-3 text-sm text-danger" role="alert"><span>{loadError}</span><button type="button" disabled={!selectedMonth} onClick={() => selectedMonth && void loadMonth(selectedMonth)} className="font-semibold underline">Tentar novamente</button></div> : null}
-        <div className="flex h-[410px] gap-6">
+        <div className="flex flex-col gap-5 xl:h-[410px] xl:flex-row xl:gap-6">
           <CalendarCard importantDates={importantDates} onAddDate={() => { if (selectedMonth) setDateModal({ month: selectedMonth, item: null }); }} />
           <div className="flex min-w-0 flex-1 flex-col gap-4">
             <MetasCard goals={goals} isLoading={isLoading} pendingIds={pendingIds} onCreate={async (text) => { if (!selectedMonth) throw new Error("O período ainda não foi carregado."); await createGoal(selectedMonth, text); }} onUpdate={updateGoal} onDelete={(item) => { if (!selectedMonth) return; setDeleteError(null); setDeleteTarget({ kind: "goal", item, month: selectedMonth }); }} />

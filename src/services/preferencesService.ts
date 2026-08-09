@@ -1,5 +1,7 @@
-import { PreferencesService } from "@/application/services/PreferencesService";
-import { systemClock } from "@/domain/factories";
-import { LOCAL_USER_ID, repositories } from "./repositories";
+import type { PreferencesOperations } from "@/application/services/PreferencesService";
+import { getPreferencesService } from "./applicationServices";
 
-export const preferencesService = new PreferencesService(repositories.userPreferences, systemClock, LOCAL_USER_ID);
+export const preferencesService: PreferencesOperations = {
+  load: (...args) => getPreferencesService().load(...args),
+  save: (...args) => getPreferencesService().save(...args),
+};

@@ -4,6 +4,7 @@ import type { ChecklistOperations } from "@/application/services/ChecklistServic
 import type { DailyChecklistItem } from "@/domain/entities";
 import type { EntityId, ISODate } from "@/domain/types";
 import { checklistService } from "@/services/checklistService";
+import { isStaleApplicationRequest } from "@/services/applicationServices";
 
 interface ChecklistState {
   loadedDate: ISODate | null;
@@ -58,6 +59,7 @@ const createChecklistStateCreator = (service: ChecklistOperations): StateCreator
         if (currentRequest !== requestId || get().loadedDate !== date) return;
         set({ items: sortChecklistItems(items), isLoading: false });
       } catch (error) {
+        if (isStaleApplicationRequest(error)) return;
         if (currentRequest !== requestId || get().loadedDate !== date) return;
         set({ isLoading: false, loadError: messageFrom(error) });
       }
@@ -76,6 +78,7 @@ const createChecklistStateCreator = (service: ChecklistOperations): StateCreator
           set((state) => ({ items: sortChecklistItems([...state.items, item]) }));
         }
       } catch (error) {
+        if (isStaleApplicationRequest(error)) return;
         set({ mutationError: messageFrom(error) });
         throw error;
       } finally {
@@ -97,6 +100,7 @@ const createChecklistStateCreator = (service: ChecklistOperations): StateCreator
         const updated = await service.updateItemText(id, text);
         if (get().loadedDate === sourceDate) set((snapshot) => ({ items: sortChecklistItems(snapshot.items.map((item) => item.id === id ? updated : item)) }));
       } catch (error) {
+        if (isStaleApplicationRequest(error)) return;
         if (get().loadedDate === sourceDate) set((snapshot) => ({ items: sortChecklistItems(snapshot.items.map((item) => item.id === id ? current : item)), mutationError: messageFrom(error) }));
         throw error;
       } finally {
@@ -118,6 +122,7 @@ const createChecklistStateCreator = (service: ChecklistOperations): StateCreator
         const updated = await service.setItemCompleted(id, completed);
         if (get().loadedDate === sourceDate) set((snapshot) => ({ items: sortChecklistItems(snapshot.items.map((item) => item.id === id ? updated : item)) }));
       } catch (error) {
+        if (isStaleApplicationRequest(error)) return;
         if (get().loadedDate === sourceDate) set((snapshot) => ({ items: sortChecklistItems(snapshot.items.map((item) => item.id === id ? current : item)), mutationError: messageFrom(error) }));
         throw error;
       } finally {
@@ -133,6 +138,7 @@ const createChecklistStateCreator = (service: ChecklistOperations): StateCreator
       try {
         await service.deleteItem(id);
       } catch (error) {
+        if (isStaleApplicationRequest(error)) return;
         if (get().loadedDate === sourceDate) set((snapshot) => ({ items: sortChecklistItems([...snapshot.items, current]), mutationError: messageFrom(error) }));
         throw error;
       } finally {

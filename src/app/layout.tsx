@@ -21,7 +21,6 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="pt-BR" suppressHydrationWarning>
-      <head><script dangerouslySetInnerHTML={{ __html: `(function(){try{var e=JSON.parse(localStorage.getItem('study-board:v1:user-preferences')||'null');var t=e&&e.records&&e.records[0]&&e.records[0].theme||'SYSTEM';var d=t==='DARK'||(t==='SYSTEM'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=d?'dark':'light'}catch(_){}})()` }} /></head>
       <body className={`${inter.variable} font-sans antialiased`}>
         <AppShell>{children}</AppShell>
       </body>

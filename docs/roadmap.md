@@ -97,9 +97,9 @@ Uma etapa somente pode ser marcada como concluída quando:
 | 6 | Foco, Pomodoro e cronômetro | concluída | auditoria das Etapas 1 a 5 |
 | 7 | Relatórios funcionais | concluída | Etapa 6 |
 | 8 | Preferências e perfil local | concluída | Etapas 6 e 7 |
-| 9.1 | Supabase, schema remoto e segurança | bloqueada | Etapas 6 a 8 estabilizadas; aguarda ambiente Supabase para validar RLS |
-| 9.2 | Autenticação | não iniciada | Etapa 9.1 |
-| 9.3 | Repositórios remotos | não iniciada | Etapa 9.2 |
+| 9.1 | Supabase, schema remoto e segurança | concluída | Etapas 6 a 8 estabilizadas |
+| 9.2 | Autenticação | concluída | Etapa 9.1 |
+| 9.3 | Repositórios remotos | concluída | Etapa 9.2 |
 | 9.4 | Importação dos dados locais | não iniciada | Etapa 9.3 |
 | 9.5 | Offline e sincronização | não iniciada | Etapa 9.4 |
 | 10 | Acabamento e entrega | não iniciada | Etapa 9.5 |
@@ -928,7 +928,7 @@ Disponibilizar configurações locais funcionais para foco, relatórios, aparên
 
 ## 12. Etapa 9 — Autenticação, backend e sincronização
 
-**Status:** bloqueada na Etapa 9.1 — migrations e testes estáticos preparados; validação remota aguarda ambiente Supabase.
+**Status:** concluída — Gates 9.1 a 9.5 aprovados; Etapa 10 não iniciada.
 
 ### Objetivo
 
@@ -1140,10 +1140,11 @@ Implementar:
 
 **Política de conflitos**
 
-- Alterações de campos diferentes são combinadas quando possível.
-- Conflito no mesmo campo usa a revisão mais recente confirmada pelo servidor.
-- Exclusão remota prevalece sobre edição local posterior ainda não sincronizada.
-- Conflito não resolvível é apresentado ao usuário.
+- Nenhum merge de campos ocorre automaticamente na primeira versão.
+- Conflitos preservam versão-base, alteração local e versão remota até decisão explícita.
+- “Manter remoto” descarta conscientemente a intenção local; “Aplicar minha versão” cria nova operação baseada na revisão remota.
+- Exclusão remota nunca é revertida silenciosamente; recriação compatível usa novos identificadores e nova operação.
+- Todo conflito é apresentado ao usuário em interface acessível e isolada pela identidade autenticada.
 - Nenhum conflito pode descartar silenciosamente conteúdo local.
 
 **Estados e tratamento de erros**
@@ -1201,15 +1202,15 @@ Implementar:
 
 ### Checklist de conclusão
 
-- [ ] ADRs aprovados.
-- [ ] Gate 9.1 aprovado.
-- [ ] Gate 9.2 aprovado.
-- [ ] Gate 9.3 aprovado.
-- [ ] Gate 9.4 aprovado.
-- [ ] Gate 9.5 aprovado.
-- [ ] Auditoria de segurança concluída.
-- [ ] Verificações globais aprovadas.
-- [ ] `context.md` e roadmap atualizados.
+- [x] ADRs aprovados.
+- [x] Gate 9.1 aprovado.
+- [x] Gate 9.2 aprovado.
+- [x] Gate 9.3 aprovado.
+- [x] Gate 9.4 aprovado.
+- [x] Gate 9.5 aprovado.
+- [x] Auditoria de segurança concluída.
+- [x] Verificações globais aprovadas.
+- [x] `context.md` e roadmap atualizados.
 
 ## 13. Etapa 10 — Acabamento e entrega
 
@@ -1468,6 +1469,13 @@ Ao iniciar ou finalizar uma etapa, acrescentar uma entrada no topo desta seção
 
 | Data | Etapa | Mudança de status | Resumo | Referência |
 | --- | --- | --- | --- | --- |
+| 2026-08-09 | Etapa 9.5 / Etapa 9 | em validação → concluída | Offline por identidade, replay transacional idempotente, conflitos explícitos e logout com fila aprovados. pgTAP 63/63 local/remoto, Vitest 137/137, RLS, schema lint, build, audit, revisão visual/acessível e Security Advisor confirmados. Etapa 10 não iniciada. | `docs/reports/stage-9-5.md` |
+| 2026-08-09 | Etapa 9.4 | não iniciada → concluída | Inventário local somente-leitura, confirmação explícita, hash imutável, plano/checkpoint por identidade, RPC idempotente, RLS e ledger de proveniência implementados. Migrations aplicadas local/remoto; pgTAP 9.4 13/13 em ambos. Etapa 9.5 não iniciada. | `docs/reports/stage-9-4.md` |
+| 2026-08-09 | Etapa 9.3 | não iniciada → concluída | Repositórios Supabase, composição por identidade, fluxos funcionais online, isolamento de snapshot e invalidação de respostas antigas concluídos; CRUD e RLS locais/remotos, 105 testes, lint, build, audit e validação visual aprovados. Etapa 9.4 não iniciada. | `docs/reports/stage-9-3.md` |
+| 2026-08-09 | Etapa 9.2 | bloqueada → concluída | Google OAuth local/remoto, email/senha, confirmação SSR, recovery, logout, rotas protegidas, troca de contas e regressões aprovados. Advisor com 0 erros; a única advertência, Leaked Password Protection, exige plano Pro e foi aceita como limitação documentada do plano Free, com mitigação de senha mínima de oito caracteres comprovada. Etapa 9.3 não iniciada. | `docs/reports/stage-9-2.md` |
+| 2026-08-09 | Etapa 9.2 | em execução → bloqueada | Auth SSR, email/senha, confirmação, recovery, logout, renovação, proteção de rotas e quarentena local implementados; Google remoto desabilitado e validações reais com email/Google remotos pendentes. | `docs/reports/stage-9-2.md` |
+| 2026-08-09 | Etapa 9.2 | não iniciada → em execução | Implementação da autenticação iniciada após aprovação explícita do Gate 9.1 e do plano. | `docs/roadmap.md` |
+| 2026-08-09 | Etapa 9.1 | bloqueada → concluída | Projeto remoto validado; três migrations aplicadas; rebuild local aprovado; pgTAP local e remoto com 24 testes; isolamento CRUD entre usuários comprovado; lint, advisor de segurança, suíte, build e audit aprovados. Etapa 9.2 permanece não iniciada. | `docs/reports/stage-9-1.md` |
 | 2026-08-09 | Etapa 9.1 | em execução → bloqueada | Schema, RLS, índices, configuração local, pgTAP e ADRs preparados; sem projeto/credenciais Supabase ou CLI/Docker disponíveis para recriar o banco e comprovar isolamento entre dois usuários. Gates 9.2–9.5 não iniciados conforme ordem obrigatória. | `supabase/` e `docs/decisions/` |
 | 2026-08-09 | Etapa 9.1 | não iniciada → em execução | Infraestrutura reproduzível e decisões arquiteturais da Etapa 9 iniciadas após confirmação da conclusão da Etapa 8. | `docs/roadmap.md` |
 | 2026-08-09 | Etapa 8 | em execução → concluída | Preferências locais versionadas, perfil, temas, configurações de foco/timezone e integração com relatórios concluídos; 84 testes, lint, build e audit aprovados. | `docs/roadmap.md` |

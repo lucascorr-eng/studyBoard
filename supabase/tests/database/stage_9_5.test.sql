@@ -1,0 +1,10 @@
+begin;
+set search_path = extensions, public;
+select extensions.plan(5);
+select has_table('public', 'sync_operations', 'sync operation ledger exists');
+select has_index('public', 'sync_operations', 'sync_operations_user_created_idx', 'sync ledger is indexed');
+select policies_are('public', 'sync_operations', array['sync_operations_insert_own','sync_operations_select_own'], 'ledger is isolated by owner');
+select has_function('public', 'apply_sync_operation', array['uuid','text','text','uuid','timestamp with time zone','jsonb','jsonb'], 'transactional sync RPC exists');
+select ok((select relrowsecurity and relforcerowsecurity from pg_class where oid = 'public.sync_operations'::regclass), 'ledger RLS is enabled and forced');
+select * from extensions.finish();
+rollback;

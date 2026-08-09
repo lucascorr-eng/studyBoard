@@ -27,14 +27,14 @@ export function CalendarCard({ onAddDate, importantDates }: { onAddDate: () => v
   }, {});
 
   return (
-    <div className="flex w-[880px] flex-col gap-3 rounded-lg bg-white p-5">
-      <div className="flex w-full items-center justify-between">
-        <div className="flex items-center gap-3.5">
+    <div className="flex w-full flex-col gap-3 rounded-lg bg-white p-4 sm:p-5 xl:w-[880px]">
+      <div className="flex w-full flex-wrap items-center justify-between gap-3">
+        <div className="flex items-center gap-2 sm:gap-3.5">
           <button type="button" onClick={previousMonth} disabled={!weeks} aria-label="Mês anterior" className="text-xl font-bold text-text-muted disabled:opacity-30">&lt;</button>
-          <span className="min-w-[150px] text-center text-xl font-bold text-text-primary">{month ? formatMonthLabel(month) : "Carregando..."}</span>
+          <span className="min-w-[132px] text-center text-lg font-bold text-text-primary sm:min-w-[150px] sm:text-xl">{month ? formatMonthLabel(month) : "Carregando..."}</span>
           <button type="button" onClick={nextMonth} disabled={!weeks} aria-label="Próximo mês" className="text-xl font-bold text-text-primary disabled:opacity-30">&gt;</button>
         </div>
-        <button onClick={onAddDate} className="flex items-center gap-1.5 rounded-md bg-primary px-3.5 py-2 text-base font-semibold text-white transition-colors hover:bg-primary/90"><PlusCircleIcon />Adicionar Data</button>
+        <button onClick={onAddDate} className="flex items-center gap-1.5 rounded-md bg-primary px-3 py-2 text-sm font-semibold text-white transition-colors hover:bg-primary/90 sm:px-3.5 sm:text-base"><PlusCircleIcon />Adicionar Data</button>
       </div>
 
       <div className="flex w-full gap-1">{dayHeaders.map((header) => <div key={header} className="flex h-6 flex-1 items-center justify-center"><span className="text-sm font-semibold text-text-muted">{header}</span></div>)}</div>

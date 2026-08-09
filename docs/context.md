@@ -139,6 +139,19 @@ Status: **implementada**.
 - Serviço e store com defaults, validação, salvamento, erro e retry.
 - Relatórios usam a meta atual e ciclos ativos preservam a configuração inicial.
 
+### Etapa 9 — Autenticação, backend, importação e offline
+
+Status: **implementada e aprovada**.
+
+- Supabase Auth com email/senha, Google OAuth, confirmação, recuperação, renovação, logout e rotas protegidas.
+- Schema remoto reproduzível por migrations, RLS forçada e isolamento comprovado entre identidades.
+- Repositórios Supabase preservam os contratos de domínio; componentes e stores não acessam o SDK.
+- Importação local exclusivamente consentida, idempotente, retomável e vinculada a inventário imutável por hash.
+- Cache e fila persistentes por `AuthIdentity.id`, replay FIFO e retry exponencial.
+- RPC transacional `apply_sync_operation` aplica as seis coleções funcionais com ledger idempotente.
+- Conflitos preservam versões base, local e remota até decisão explícita; nenhuma sobrescrita ou restauração ocorre silenciosamente.
+- Logout com fila permite sincronizar, manter privadamente para a mesma conta ou descartar mediante confirmação.
+
 ## 4. Arquitetura atual
 
 ### Domínio
@@ -153,11 +166,11 @@ Status: **implementada**.
 
 `src/infrastructure/storage` abstrai leitura, escrita, versionamento e validação dos dados. `LocalStorageDriver` é a única implementação autorizada a acessar `window.localStorage`; `MemoryStorageDriver` é usado nos testes.
 
-`src/infrastructure/repositories` implementa os contratos sobre os drivers de storage.
+`src/infrastructure/repositories` implementa os contratos locais, remotos e a composição sincronizada. `src/infrastructure/sync` mantém cache, fila, conflitos e o gateway da RPC transacional.
 
 ### Composição
 
-`src/services` cria os repositórios e serviços usados pela aplicação com o usuário técnico local, relógio do sistema e geração de UUIDs.
+`src/services` compõe os serviços para a identidade autenticada, os repositórios Supabase sincronizados, o coordenador offline, relógio do sistema e geração de UUIDs. Trocas de identidade invalidam respostas antigas e desmontam o estado anterior.
 
 ### Estado
 
@@ -166,7 +179,8 @@ Status: **implementada**.
 - `useChecklistStore` — itens da data carregada.
 - `useFocusStore` — sessão de foco global e estado operacional restaurável.
 - `useReportStore` — snapshot coerente do relatório para o mês, semana e dia selecionados.
-- `usePreferencesStore` — preferências locais e estados de leitura/salvamento.
+- `usePreferencesStore` — preferências autenticadas e estados de leitura/salvamento.
+- `useSyncStore` — estados globais `ONLINE`, `SYNCING`, `OFFLINE` e `ERROR`.
 
 Cada store mantém apenas o snapshot compatível com seu período. Identificadores de requisição impedem que respostas antigas contaminem o período atual.
 
@@ -175,9 +189,9 @@ Cada store mantém apenas o snapshot compatível com seu período. Identificador
 ```text
 Componentes → stores Zustand → serviços de aplicação → contratos de repositório
                                                         ↓
-                                              repositórios locais
+                                        repositórios sincronizados
                                                         ↓
-                                              StorageDriver/localStorage
+                              Supabase/RLS + cache e fila por identidade
 ```
 
 Os componentes não acessam diretamente `localStorage` e não criam coleções paralelas para as mesmas entidades.
@@ -219,46 +233,48 @@ O dia civil local do navegador é construído com `getFullYear`, `getMonth` e `g
 
 ## 6. Estado de qualidade
 
-Na conclusão da Etapa 8:
+Na conclusão da Etapa 9:
 
-- 84 testes aprovados em 24 arquivos;
+- 137 testes aprovados em 36 arquivos;
+- pgTAP completo com 63/63 testes localmente e 63/63 remotamente;
+- RLS cruzada e schema lint aprovados nos dois ambientes;
 - lint aprovado;
 - build de produção aprovado;
 - `npm audit` com zero vulnerabilidades conhecidas;
-- resposta HTTP 200 na nova rota e geração estática das quatro rotas;
-- configurações revisadas visualmente em 1440×1100 e 500×1200;
-- nenhum acesso direto ao `localStorage` encontrado em componentes ou stores.
+- conflitos revisados visualmente em 1440×1100 e 500×1200, inclusive tema escuro e overflow;
+- navegação por teclado, foco, diálogos, loading e erros revisados;
+- Security Advisor remoto sem novos alertas acionáveis.
 
 Existe um warning não bloqueante no build porque `tailwind.config.ts` não possui tipo de módulo declarado explicitamente no `package.json`.
 
 ## 7. Limitações atuais
 
-### Implementação parcial
+### Limitações deliberadas
 
-- Persistência: funcional, mas limitada ao navegador e ao dispositivo atual.
-- Usuário e preferências: perfil/preferências locais funcionais; conta real depende da Etapa 9.
-- Sessões de foco: funcionais e persistidas localmente; a associação com tarefas/checklist permanece fora do escopo.
-- Relatórios: funcionais com sessões persistidas e meta diária configurável.
+- Persistência autenticada: funcional, remota e com comportamento offline para os snapshots e mutações definidos na Etapa 9.5.
+- Dados locais históricos permanecem intactos após importação e só podem ser removidos por ação posterior explicitamente solicitada.
+- Sessões de foco: conclusões persistidas remotamente; o snapshot operacional ativo permanece local, isolado por identidade. A associação com tarefas/checklist permanece fora do escopo.
+- Relatórios: funcionais com sessões remotas e meta diária configurável.
 - Responsividade e acessibilidade: consideradas nas funcionalidades implementadas, mas ainda precisam de uma revisão global.
+- `Leaked Password Protection Disabled` permanece como limitação aceita do plano Supabase Free e deve ser reavaliada antes da produção.
 
 ### Não iniciado
 
-- autenticação, alteração de senha e logout reais;
-- backend e banco de dados;
-- sincronização entre dispositivos;
-- migração dos dados locais para backend;
-- persistência do estado temporal.
+- persistência remota do estado temporal, que não integra os contratos funcionais atuais.
 
 ## 8. Próximas etapas recomendadas
 
-### Etapa 9 — Autenticação e backend (Gate 9.1 bloqueado)
+### Etapa 9 — concluída (Gates 9.1–9.5 aprovados)
 
-- Migrations iniciais, RLS, índices, configuração local, testes pgTAP e seis ADRs foram preparados.
-- Disponibilizar projeto/credenciais Supabase e Supabase CLI/Docker para recriar o banco, executar os testes e comprovar isolamento entre dois usuários.
-- Implementar autenticação e sessões seguras.
-- Substituir os repositórios locais por implementações remotas, preservando os contratos de aplicação.
-- Definir estratégia explícita de migração dos registros locais.
-- Adicionar segurança, autorização, tratamento de conflitos e sincronização.
+- Três migrations versionadas criam o schema remoto, habilitam testes pgTAP e protegem a função administrativa criada pelo ambiente hospedado.
+- Rebuild local e testes pgTAP locais/remotos aprovados; isolamento de leitura, criação, atualização e exclusão entre usuários comprovado nas sete tabelas.
+- Lint do schema público sem erros e histórico local/remoto sincronizado. O Advisor permanece sem erros e com a limitação do plano Free descrita abaixo.
+- Gates 9.1 a 9.5 concluídos. A autenticação SSR e os fluxos email/Google permanecem aprovados; os contratos funcionais usam implementações Supabase sincronizadas e compostas pela identidade autenticada.
+- Dashboard, Planejamento, Checklist, Foco, Preferências e Relatórios operam online sobre dados remotos. CRUD e consultas temporais foram aprovados local e remotamente, com isolamento entre duas contas e regressão RLS 24/24 em ambos os ambientes.
+- Respostas remotas antigas são invalidadas na troca de identidade; snapshots operacionais de foco são isolados por conta. Componentes e stores não importam o SDK nem selecionam infraestrutura.
+- Dados funcionais locais permanecem intactos após importação consentida. Inventário, hash, consentimento, retomada e proveniência impedem importação automática ou silenciosa.
+- Security Advisor remoto: 0 erros. A advertência `Leaked Password Protection Disabled` é uma limitação não acionável do plano Supabase Free, pois a integração HaveIBeenPwned exige plano Pro; foi aceita para o Gate 9.2 com mínimo remoto de oito caracteres comprovado, validações de senha, confirmação de email, cookies HttpOnly, PKCE, RLS e redirects seguros como mitigações. Reavaliar/ativar antes de produção.
+- Cache, fila, replay idempotente, conflitos explícitos e logout com operações pendentes estão aprovados e isolados por identidade.
 
 ### Etapa 10 — Acabamento e entrega
 
@@ -271,11 +287,11 @@ Existe um warning não bloqueante no build porque `tailwind.config.ts` não poss
 ## 9. Pendências e inconsistências
 
 - `PROJECT_CONTEXT.md` ainda descreve várias funcionalidades das Etapas 1 a 5 como não implementadas. Ele continua válido para regras de produto, mas sua seção de estado técnico está desatualizada.
-- Os contratos atuais devem ser preservados para que a troca de `localStorage` por backend não exija mudanças nos componentes.
+- Os contratos atuais foram preservados na migração para Supabase e continuam sendo a fronteira obrigatória para futuras mudanças de infraestrutura.
 - Os dados da chave legada `study-board:tasks` usam a regra semanal antiga e não possuem associação confiável de usuário; qualquer migração deverá ser explícita.
 - A associação entre tarefas, checklist e sessões de foco ainda não foi definida. Nenhum vínculo deve ser inventado sem uma decisão de produto.
 - Persistir ordem manual de cards ou itens exigiria novos campos e migração de schema; atualmente a ordenação é apenas determinística.
-- Perfil, senha e logout dependem da definição de autenticação e não devem ser simulados em `localStorage`.
+- Perfil, recuperação de senha e logout usam Supabase Auth; senhas e sessões nunca devem ser simuladas ou persistidas em `localStorage`.
 
 ## 10. Orientação para continuidade
 

@@ -1,0 +1,2 @@
+import Link from "next/link"; import { AuthLayout } from "@/components/auth/AuthLayout"; import { RecoveryForm } from "@/components/auth/AuthForms";
+export default function Page() { return <AuthLayout title="Recuperar senha" description="Enviaremos instruções se houver uma conta compatível." footer={<Link className="text-primary underline" href="/entrar">Voltar ao login</Link>}><RecoveryForm/></AuthLayout>; }

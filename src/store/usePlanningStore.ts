@@ -5,6 +5,7 @@ import type { PlanningOperations } from "@/application/services/PlanningService"
 import type { ImportantDate, MonthlyGoal, Task, TaskStatus } from "@/domain/entities";
 import type { EntityId, YearMonth } from "@/domain/types";
 import { planningService } from "@/services/planningService";
+import { isStaleApplicationRequest } from "@/services/applicationServices";
 
 interface PlanningState {
   loadedMonth: YearMonth | null;
@@ -58,6 +59,7 @@ const createPlanningStateCreator = (service: PlanningOperations): StateCreator<P
         if (currentRequest !== requestId) return;
         set({ goals: sortGoals(snapshot.goals), importantDates: sortDates(snapshot.importantDates), tasks: sortTasks(snapshot.tasks), isLoading: false });
       } catch (error) {
+        if (isStaleApplicationRequest(error)) return;
         if (currentRequest !== requestId) return;
         set({ isLoading: false, loadError: messageFrom(error) });
       }
@@ -115,6 +117,7 @@ const createPlanningStateCreator = (service: PlanningOperations): StateCreator<P
           set((snapshot) => ({ tasks: sortTasks(snapshot.tasks.map((task) => task.id === id ? updated : task)) }));
         }
       } catch (error) {
+        if (isStaleApplicationRequest(error)) return;
         const message = messageFrom(error);
         if (get().loadedMonth === sourceMonth) {
           set((snapshot) => ({ tasks: sortTasks(snapshot.tasks.map((task) => task.id === id ? current : task)), taskMutationError: message }));

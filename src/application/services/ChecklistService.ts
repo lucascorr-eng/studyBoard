@@ -43,21 +43,21 @@ export class ChecklistService implements ChecklistOperations {
       completed: false,
     });
     await this.repositories.dailyChecklist.save(item);
-    return item;
+    return await this.repositories.dailyChecklist.getById(item.id) ?? item;
   }
 
   async updateItemText(id: EntityId, text: string): Promise<DailyChecklistItem> {
     const current = await this.getOwnedItem(id);
     const updated = { ...current, text: normalizeText(text), updatedAt: this.clock.now() };
     await this.repositories.dailyChecklist.save(updated);
-    return updated;
+    return await this.repositories.dailyChecklist.getById(updated.id) ?? updated;
   }
 
   async setItemCompleted(id: EntityId, completed: boolean): Promise<DailyChecklistItem> {
     const current = await this.getOwnedItem(id);
     const updated = { ...current, completed, updatedAt: this.clock.now() };
     await this.repositories.dailyChecklist.save(updated);
-    return updated;
+    return await this.repositories.dailyChecklist.getById(updated.id) ?? updated;
   }
 
   async deleteItem(id: EntityId): Promise<void> {

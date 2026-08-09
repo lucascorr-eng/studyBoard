@@ -54,7 +54,7 @@ export function KanbanBoard({ tasks, weekStart, isLoading, loadError, mutationEr
       {loadError ? <div className="flex items-center justify-between rounded-md border border-danger/30 bg-red-50 px-3 py-2 text-xs text-danger" role="alert"><span>{loadError}</span><button type="button" onClick={onRetry} className="font-semibold underline">Tentar novamente</button></div> : null}
       {mutationError ? <div className="flex items-center justify-between rounded-md border border-warning/40 bg-amber-50 px-3 py-2 text-xs text-text-description" role="alert"><span>{mutationError} O status anterior foi restaurado.</span><button type="button" onClick={onDismissError} aria-label="Fechar aviso" className="font-bold">×</button></div> : null}
       <DndContext sensors={sensors} collisionDetection={closestCorners} onDragStart={handleDragStart} onDragCancel={() => setActiveId(null)} onDragEnd={handleDragEnd}>
-        <div className="flex min-h-0 flex-1 gap-4 px-4 pb-2">
+        <div className="flex min-h-0 flex-1 gap-4 overflow-x-auto px-1 pb-2 sm:px-4">
           {columns.map((column) => <KanbanColumn key={column.status} {...column} tasks={grouped[column.status]} isLoading={isLoading} pendingIds={pendingIds} onStatusChange={changeStatus} onEdit={onEditTask} onDelete={onDeleteTask} />)}
         </div>
         <DragOverlay>{activeTask ? <TaskCardPreview task={activeTask} /> : null}</DragOverlay>
