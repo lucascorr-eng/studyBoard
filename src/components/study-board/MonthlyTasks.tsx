@@ -1,88 +1,9 @@
+import type { ImportantDate, Priority, Task } from "@/domain/entities";
 import { ImportantDates } from "./ImportantDates";
 
-const taskColumns = [
-  [
-    { label: "Finalizar projeto POO", priorityColor: "bg-danger" },
-    { label: "Estudar Cap 7 - Cálculo", priorityColor: "bg-warning" },
-    { label: "Relatório de Física", priorityColor: "bg-warning" },
-    { label: "Resumo de História", priorityColor: "bg-primary" },
-    { label: "Revisão de Geometria", priorityColor: "bg-primary" },
-  ],
-  [
-    { label: "Finalizar projeto POO", priorityColor: "bg-danger" },
-    { label: "Estudar Cap 7 - Cálculo", priorityColor: "bg-warning" },
-    { label: "Relatório de Física", priorityColor: "bg-warning" },
-    { label: "Resumo de História", priorityColor: "bg-primary" },
-    { label: "Revisão de Geometria", priorityColor: "bg-primary" },
-  ],
-  [
-    { label: "Finalizar projeto POO", priorityColor: "bg-danger" },
-    { label: "Estudar Cap 7 - Cálculo", priorityColor: "bg-warning" },
-    { label: "Relatório de Física", priorityColor: "bg-warning" },
-    { label: "Resumo de História", priorityColor: "bg-primary" },
-    { label: "Revisão de Geometria", priorityColor: "bg-primary" },
-  ],
-  [
-    { label: "Finalizar projeto POO", priorityColor: "bg-danger" },
-    { label: "Estudar Cap 7 - Cálculo", priorityColor: "bg-warning" },
-    { label: "Relatório de Física", priorityColor: "bg-warning" },
-    { label: "Resumo de História", priorityColor: "bg-primary" },
-    { label: "Revisão de Geometria", priorityColor: "bg-primary" },
-  ],
-];
+const priorityColor: Record<Priority, string> = { HIGH: "bg-danger", MEDIUM: "bg-warning", LOW: "bg-primary" };
 
-function TaskColumn({
-  tasks,
-}: {
-  tasks: { label: string; priorityColor: string }[];
-}) {
-  return (
-    <div className="flex w-[200px] flex-col gap-[5px] px-1 py-1">
-      {tasks.map((task, index) => (
-        <div key={index} className="flex w-full items-center gap-1.5">
-          <span className={`h-[22px] w-[3px] shrink-0 rounded-sm ${task.priorityColor}`} />
-          <span className="text-sm font-semibold text-text-primary truncate">{task.label}</span>
-        </div>
-      ))}
-    </div>
-  );
-}
-
-export function MonthlyTasks() {
-  return (
-    <div className="flex flex-1 flex-col gap-2 rounded-lg bg-white p-3">
-      <div className="flex w-full items-center gap-4">
-        <span className="text-md font-semibold text-text-primary">Tarefas do Mês</span>
-        <span className="text-xs font-medium text-text-muted">8 restantes</span>
-      </div>
-
-      <div className="flex h-full w-full flex-1 gap-4">
-        {taskColumns.map((column, index) => (
-          <div key={index} className="flex items-stretch gap-4">
-            <TaskColumn tasks={column} />
-            {index < taskColumns.length - 1 && (
-              <div className="w-px bg-border-light" />
-            )}
-          </div>
-        ))}
-
-        <ImportantDates />
-      </div>
-
-      <div className="flex items-center gap-4 py-1">
-        <div className="flex items-center gap-1.5">
-          <span className="h-3 w-[3px] rounded-sm bg-danger" />
-          <span className="text-xs text-text-muted">Alta</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-3 w-[3px] rounded-sm bg-warning" />
-          <span className="text-xs text-text-muted">Média</span>
-        </div>
-        <div className="flex items-center gap-1.5">
-          <span className="h-3 w-[3px] rounded-sm bg-primary" />
-          <span className="text-xs text-text-muted">Baixa</span>
-        </div>
-      </div>
-    </div>
-  );
+export function MonthlyTasks({ tasks, importantDates, isLoading }: { tasks: Task[]; importantDates: ImportantDate[]; isLoading: boolean }) {
+  const remaining = tasks.filter((task) => task.status !== "DONE").length;
+  return <div className="flex min-w-0 flex-1 flex-col gap-2 rounded-lg bg-white p-3"><div className="flex items-center gap-4"><span className="text-md font-semibold text-text-primary">Tarefas do Mês</span><span className="text-xs font-medium text-text-muted">{remaining} restantes</span></div><div className="flex min-h-0 flex-1 gap-4"><div className="grid min-w-0 flex-1 grid-cols-2 gap-x-4 gap-y-1 overflow-y-auto pr-1 xl:grid-cols-4">{isLoading ? Array.from({ length: 8 }, (_, index) => <div key={index} className="h-6 animate-pulse rounded bg-background-task" />) : null}{!isLoading && tasks.length === 0 ? <p className="col-span-full self-center text-center text-xs text-text-muted">Nenhuma tarefa planejada.</p> : null}{!isLoading && tasks.map((task) => <div key={task.id} className="flex min-w-0 items-center gap-1.5"><span className={`h-[22px] w-[3px] shrink-0 rounded-sm ${priorityColor[task.priority]}`} /><span className={`truncate text-sm font-semibold ${task.status === "DONE" ? "text-text-muted line-through" : "text-text-primary"}`} title={task.title}>{task.title}</span></div>)}</div><div className="w-px bg-border-light" /><ImportantDates dates={importantDates} isLoading={isLoading} /></div><div className="flex items-center gap-4 py-1">{[["bg-danger","Alta"],["bg-warning","Média"],["bg-primary","Baixa"]].map(([color,label]) => <div key={label} className="flex items-center gap-1.5"><span className={`h-3 w-[3px] rounded-sm ${color}`} /><span className="text-xs text-text-muted">{label}</span></div>)}</div></div>;
 }

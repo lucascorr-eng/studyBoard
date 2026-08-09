@@ -1,102 +1,35 @@
+"use client";
+
+import { formatMonthLabel, getCalendarGrid } from "@/domain/calendarMonth";
+import { useTemporalStore } from "@/store/useTemporalStore";
+
 const dayHeaders = ["Dom", "Seg", "Ter", "Qua", "Qui", "Sex", "Sáb"];
 
-const weeks = [
-  [
-    { day: 31, isCurrentMonth: false, isToday: false },
-    { day: 1, isCurrentMonth: true, isToday: false },
-    { day: 2, isCurrentMonth: true, isToday: false },
-    { day: 3, isCurrentMonth: true, isToday: false },
-    { day: 4, isCurrentMonth: true, isToday: false },
-    { day: 5, isCurrentMonth: true, isToday: false },
-    { day: 6, isCurrentMonth: true, isToday: false },
-  ],
-  [
-    { day: 7, isCurrentMonth: true, isToday: false },
-    { day: 8, isCurrentMonth: true, isToday: false },
-    { day: 9, isCurrentMonth: true, isToday: false },
-    { day: 10, isCurrentMonth: true, isToday: false },
-    { day: 11, isCurrentMonth: true, isToday: false },
-    { day: 12, isCurrentMonth: true, isToday: false },
-    { day: 13, isCurrentMonth: true, isToday: false },
-  ],
-  [
-    { day: 14, isCurrentMonth: true, isToday: false },
-    { day: 15, isCurrentMonth: true, isToday: false },
-    { day: 16, isCurrentMonth: true, isToday: true },
-    { day: 17, isCurrentMonth: true, isToday: false },
-    { day: 18, isCurrentMonth: true, isToday: false },
-    { day: 19, isCurrentMonth: true, isToday: false },
-    { day: 20, isCurrentMonth: true, isToday: false },
-  ],
-  [
-    { day: 21, isCurrentMonth: true, isToday: false },
-    { day: 22, isCurrentMonth: true, isToday: false },
-    { day: 23, isCurrentMonth: true, isToday: false },
-    { day: 24, isCurrentMonth: true, isToday: false },
-    { day: 25, isCurrentMonth: true, isToday: false },
-    { day: 26, isCurrentMonth: true, isToday: false },
-    { day: 27, isCurrentMonth: true, isToday: false },
-  ],
-  [
-    { day: 28, isCurrentMonth: true, isToday: false },
-    { day: 29, isCurrentMonth: true, isToday: false },
-    { day: 30, isCurrentMonth: true, isToday: false },
-    { day: 1, isCurrentMonth: false, isToday: false },
-    { day: 2, isCurrentMonth: false, isToday: false },
-    { day: 3, isCurrentMonth: false, isToday: false },
-    { day: 4, isCurrentMonth: false, isToday: false },
-  ],
-];
-
 export function CalendarSection() {
+  const month = useTemporalStore((state) => state.selectedMonth);
+  const selectedDate = useTemporalStore((state) => state.selectedDate);
+  const today = useTemporalStore((state) => state.today);
+  const previousMonth = useTemporalStore((state) => state.previousMonth);
+  const nextMonth = useTemporalStore((state) => state.nextMonth);
+  const selectDate = useTemporalStore((state) => state.selectDate);
+  const weeks = month && selectedDate && today ? getCalendarGrid(month, today, selectedDate) : null;
+
   return (
     <div className="flex w-[280px] flex-col gap-2 rounded-lg bg-white p-3">
       <div className="flex w-full items-center justify-between">
-        <span className="text-md font-semibold text-text-primary">Junho 2026</span>
+        <span className="text-md font-semibold text-text-primary">{month ? formatMonthLabel(month) : "Carregando..."}</span>
         <div className="flex items-center gap-2">
-          <span className="text-md font-semibold text-border-light cursor-pointer select-none">&lt;</span>
-          <span className="text-md font-semibold text-text-primary cursor-pointer select-none">&gt;</span>
+          <button type="button" onClick={previousMonth} disabled={!weeks} aria-label="Mês anterior" className="text-md font-semibold text-text-muted disabled:opacity-30">&lt;</button>
+          <button type="button" onClick={nextMonth} disabled={!weeks} aria-label="Próximo mês" className="text-md font-semibold text-text-primary disabled:opacity-30">&gt;</button>
         </div>
       </div>
-
-      <div className="flex w-full gap-1">
-        {dayHeaders.map((header) => (
-          <div
-            key={header}
-            className="flex h-6 flex-1 items-center justify-center"
-          >
-            <span className="text-xs font-semibold text-text-muted">{header}</span>
+      <div className="flex w-full gap-1">{dayHeaders.map((header) => <div key={header} className="flex h-6 flex-1 items-center justify-center"><span className="text-xs font-semibold text-text-muted">{header}</span></div>)}</div>
+      <div className="flex min-h-0 flex-1 flex-col gap-1">
+        {weeks ? weeks.map((week) => (
+          <div key={week[0].date} className="flex min-h-0 w-full flex-1 gap-1">
+            {week.map((day) => <button key={day.date} type="button" onClick={() => selectDate(day.date)} aria-label={`Selecionar ${day.date}`} aria-pressed={day.isSelected} className={`flex min-h-0 flex-1 items-center justify-center rounded-sm ${day.isToday ? "bg-primary" : ""} ${day.isSelected ? "ring-2 ring-primary ring-offset-1" : ""}`}><span className={`text-sm font-medium ${day.isToday ? "font-semibold text-white" : day.isCurrentMonth ? "text-text-secondary" : "text-border-light"}`}>{day.day}</span></button>)}
           </div>
-        ))}
-      </div>
-
-      <div className="flex flex-col gap-1">
-        {weeks.map((week, weekIndex) => (
-          <div key={weekIndex} className="flex w-full gap-1">
-            {week.map((day, dayIndex) => (
-              <div
-                key={`${weekIndex}-${dayIndex}`}
-                className={`flex h-6 flex-1 items-center justify-center rounded-sm ${
-                  day.isToday
-                    ? "bg-primary"
-                    : ""
-                }`}
-              >
-                <span
-                  className={`text-sm font-medium ${
-                    day.isToday
-                      ? "font-semibold text-white"
-                      : day.isCurrentMonth
-                        ? "text-text-secondary"
-                        : "text-border-light"
-                  }`}
-                >
-                  {day.day}
-                </span>
-              </div>
-            ))}
-          </div>
-        ))}
+        )) : Array.from({ length: 5 }, (_, row) => <div key={row} className="flex flex-1 gap-1">{Array.from({ length: 7 }, (_, column) => <div key={column} className="flex-1 animate-pulse rounded-sm bg-background-task" />)}</div>)}
       </div>
     </div>
   );
