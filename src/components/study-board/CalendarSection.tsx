@@ -27,7 +27,7 @@ export function CalendarSection() {
       <div className="flex min-h-0 flex-1 flex-col gap-1">
         {weeks ? weeks.map((week) => (
           <div key={week[0].date} className="flex min-h-0 w-full flex-1 gap-1">
-            {week.map((day) => <button key={day.date} type="button" onClick={() => selectDate(day.date)} aria-label={`Selecionar ${day.date}`} aria-pressed={day.isSelected} className={`flex min-h-0 flex-1 items-center justify-center rounded-sm ${day.isToday ? "bg-primary" : ""} ${day.isSelected ? "ring-2 ring-primary ring-offset-1" : ""}`}><span className={`text-sm font-medium ${day.isToday ? "font-semibold text-white" : day.isCurrentMonth ? "text-text-secondary" : "text-border-light"}`}>{day.day}</span></button>)}
+            {week.map((day) => <button key={day.date} type="button" onClick={() => selectDate(day.date)} aria-label={`Selecionar ${day.date}`} aria-pressed={day.isSelected} className={`flex min-h-0 flex-1 items-center justify-center rounded-sm ${day.isToday ? "bg-primary" : ""} ${day.isSelected ? "ring-2 ring-primary ring-offset-1" : ""}`}><span className={`text-sm font-medium ${day.isToday ? "font-semibold text-white" : day.isCurrentMonth ? "text-text-secondary" : "text-text-muted"}`}>{day.day}</span></button>)}
           </div>
         )) : Array.from({ length: 5 }, (_, row) => <div key={row} className="flex flex-1 gap-1">{Array.from({ length: 7 }, (_, column) => <div key={column} className="flex-1 animate-pulse rounded-sm bg-background-task" />)}</div>)}
       </div>

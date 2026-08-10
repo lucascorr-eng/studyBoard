@@ -46,7 +46,7 @@ export function CalendarCard({ onAddDate, importantDates }: { onAddDate: () => v
               const dots = dotsByDate[day.date];
               return (
                 <button key={day.date} type="button" onClick={() => selectDate(day.date)} aria-label={`Selecionar ${day.date}`} aria-pressed={day.isSelected} className={`flex min-h-0 flex-1 flex-col items-center justify-center gap-1 rounded-md transition-shadow ${day.isToday ? "bg-primary" : ""} ${day.isSelected ? "ring-2 ring-primary ring-offset-1" : ""}`}>
-                  <span className={`text-md font-medium ${day.isToday ? "font-semibold text-white" : day.isCurrentMonth ? "text-text-secondary" : "text-border-light"}`}>{day.day}</span>
+                  <span className={`text-md font-medium ${day.isToday ? "font-semibold text-white" : day.isCurrentMonth ? "text-text-secondary" : "text-text-muted"}`}>{day.day}</span>
                   {dots ? <div className="flex h-1.5 items-center justify-center gap-1">{dots.map((dot, index) => <span key={index} className={`h-[5px] w-[5px] rounded-full ${dot}`} />)}</div> : <div className="h-1.5" />}
                 </button>
               );
