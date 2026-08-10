@@ -40,3 +40,4 @@ next-env.d.ts
 # MD's
 AGENTS.md 
 
+.vercel
